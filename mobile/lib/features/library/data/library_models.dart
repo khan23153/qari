@@ -49,6 +49,7 @@ class LibraryPage<T> {
     required this.total,
     required this.page,
     required this.hasNext,
+    this.fromBundledSnapshot = false,
   });
 
   factory LibraryPage.fromJson(
@@ -66,6 +67,8 @@ class LibraryPage<T> {
   final int total;
   final int page;
   final bool hasNext;
+  /// Whether this page came from the limited offline snapshot.
+  final bool fromBundledSnapshot;
 }
 
 class LibraryCategory {
@@ -103,6 +106,8 @@ class LibraryCollection {
     required this.tags,
     this.authorDeathAh,
     this.hadithCount,
+    this.sourceUrl,
+    this.sourceNote,
   });
 
   factory LibraryCollection.fromJson(Map<String, dynamic> json) =>
@@ -118,6 +123,8 @@ class LibraryCollection {
         hadithCount: json['hadith_count'] as int?,
         bookCount: json['book_count'] as int? ?? 0,
         tags: _strings(json['tags']),
+        sourceUrl: json['source_url'] as String?,
+        sourceNote: json['source_note'] as String?,
       );
 
   final String slug;
@@ -133,6 +140,19 @@ class LibraryCollection {
   final int? hadithCount;
   final int bookCount;
   final List<String> tags;
+
+  final String? sourceUrl;
+  final String? sourceNote;
+
+  Uri? get externalSource {
+    if (availability != 'source_link' || sourceUrl == null) return null;
+    final uri = Uri.tryParse(sourceUrl!);
+    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty) {
+      return null;
+    }
+    return uri;
+  }
 
   bool get isReadable => availability == 'remote' && bookCount > 0;
 }
@@ -346,7 +366,10 @@ class HadithDetail {
     required this.sourceLicense,
     required this.reviewStatus,
     this.bookNameEn,
+    this.arabicReference,
     this.isnadAr,
+    this.isnadReferenceUrl,
+    this.isnadReferenceLabel,
     this.matnAr,
     this.compilerNoteAr,
     this.translation,
@@ -366,7 +389,10 @@ class HadithDetail {
       bookNumber: book['number'] as int,
       bookNameEn: book['name_en'] as String?,
       textAr: json['text_ar'] as String,
+      arabicReference: json['arabic_reference'] as String?,
       isnadAr: json['isnad_ar'] as String?,
+      isnadReferenceUrl: json['isnad_reference_url'] as String?,
+      isnadReferenceLabel: json['isnad_reference_label'] as String?,
       matnAr: json['matn_ar'] as String?,
       compilerNoteAr: json['compiler_note_ar'] as String?,
       translation:
@@ -389,7 +415,10 @@ class HadithDetail {
   final int bookNumber;
   final String? bookNameEn;
   final String textAr;
+  final String? arabicReference;
   final String? isnadAr;
+  final String? isnadReferenceUrl;
+  final String? isnadReferenceLabel;
   final String? matnAr;
   final String? compilerNoteAr;
   final HadithTranslation? translation;
@@ -404,7 +433,7 @@ class HadithDetail {
   final ReviewStatus reviewStatus;
 
   /// The text the reader shows as the hadith body.
-  String get bodyAr => matnAr ?? textAr;
+  String get bodyAr => (matnAr?.trim().isNotEmpty ?? false) ? matnAr! : textAr;
 }
 
 class NarratorBrief {

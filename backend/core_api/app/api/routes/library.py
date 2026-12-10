@@ -53,7 +53,7 @@ def _page(page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100)) 
 
 @router.get("/categories", response_model=list[CategoryOut])
 async def list_categories(service: LibraryService = Depends(get_library_service)):
-    """The five library shelves with how many collections each holds."""
+    """The library shelves with how many collections each holds."""
     return service.categories()
 
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../data/fallback_library_repository.dart';
 import '../../data/library_models.dart';
 import '../library_theme.dart';
 import '../widgets/library_widgets.dart';
@@ -77,6 +78,7 @@ class _BookHadithsPageState extends State<BookHadithsPage> {
   int _page = 0;
   bool _hasNext = true;
   bool _loading = false;
+  bool _fromBundledSnapshot = false;
   Object? _error;
 
   @override
@@ -102,12 +104,26 @@ class _BookHadithsPageState extends State<BookHadithsPage> {
         _items.addAll(page.items);
         _page = page.page;
         _hasNext = page.hasNext;
+        _fromBundledSnapshot = page.fromBundledSnapshot;
       });
     } catch (e) {
       if (mounted) setState(() => _error = e);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  Future<void> _retry() async {
+    if (_loading) return;
+    final repository = widget.env.repository;
+    if (repository is FallbackLibraryRepository) repository.retryRemote();
+    setState(() {
+      _items.clear();
+      _page = 0;
+      _hasNext = true;
+      _fromBundledSnapshot = false;
+    });
+    await _loadMore();
   }
 
   @override
@@ -142,7 +158,16 @@ class _BookHadithsPageState extends State<BookHadithsPage> {
               )
             else if (_error != null)
               TextButton(onPressed: _loadMore, child: const Text("Couldn't load. Try again"))
-            else if (_hasNext)
+            else if (_items.isEmpty) ...[
+              Text(
+                _fromBundledSnapshot
+                    ? 'This chapter is not downloaded. Connect to the internet to read it.'
+                    : 'No narrations are available for this chapter.',
+                style: TextStyle(color: p.ink),
+                textAlign: TextAlign.center,
+              ),
+              TextButton(onPressed: _retry, child: const Text('Retry')),
+            ] else if (_hasNext)
               TextButton(onPressed: _loadMore, child: const Text('Load more')),
           ],
         ),

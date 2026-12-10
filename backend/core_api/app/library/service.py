@@ -15,6 +15,7 @@ from app.library.arabic import normalize_arabic, strip_clitics
 from app.library.forward_check import ForwardIndex, detect_language, editions_for
 from app.library.grading import DEFECT_CAUSES, dataset_grade, inclusion_grade
 from app.library.remote import RemoteFetchError, RemoteHadithSource
+from app.library.source_isnad import edition_isnad
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 SEARCH_LIMIT = 20
@@ -47,6 +48,11 @@ def _bundled() -> tuple[dict, dict]:
     catalog = json.loads((DATA_DIR / "catalog.json").read_text(encoding="utf-8"))
     seed = json.loads((DATA_DIR / "seed.json").read_text(encoding="utf-8"))
     return catalog, seed
+
+
+@lru_cache(maxsize=1)
+def _graded_index() -> dict:
+    return json.loads((DATA_DIR / "graded_index.json").read_text(encoding="utf-8"))
 
 
 class LibraryService:
@@ -182,9 +188,12 @@ class LibraryService:
             "collection": {"slug": c["slug"], "name_en": c["name_en"], "name_ar": c["name_ar"]},
             "number": h["number"],
             "arabic_number": h.get("arabic_number"),
+            "arabic_reference": h.get("arabic_reference"),
             "book": h["book"],
             "text_ar": h["text_ar"],
             "isnad_ar": h.get("isnad_ar"),
+            "isnad_reference_url": h.get("isnad_reference_url"),
+            "isnad_reference_label": h.get("isnad_reference_label"),
             "matn_ar": h.get("matn_ar"),
             "compiler_note_ar": h.get("compiler_note_ar"),
             "translation": h.get("translation"),
@@ -213,18 +222,31 @@ class LibraryService:
                 "source": f"{cfg['provider']} ({cfg['translation_edition']})",
                 "license_status": "unverified",
             }
-        grades_from = eng_record if eng_record is not None else ara_record
+        # Prefer assessments supplied by the same Arabic edition, not a
+        # neighbouring translation record that may disagree or be missing.
+        grades_raw = ara_record.get("grades") or (eng_record or {}).get("grades", [])
+        grading_edition = cfg["arabic_edition"] if ara_record.get("grades") else cfg["translation_edition"]
+        hadith_id = f"{c['slug']}:{ara_record['hadithnumber']}"
+        # Some source editions have distinct variant references (e.g. 450.05).
+        # Keep them as text; rounding changes the cited narration.
+        arabic_number = ara_record.get("arabicnumber")
+        arabic_reference = str(arabic_number) if arabic_number is not None else None
+        number_value = (
+            int(arabic_reference) if arabic_reference and arabic_reference.isdecimal() else None
+        )
         return {
-            "id": f"{c['slug']}:{ara_record['hadithnumber']}",
+            "id": hadith_id,
             "collection": c["slug"],
             "number": int(ara_record["hadithnumber"]),
-            "arabic_number": ara_record.get("arabicnumber"),
+            "arabic_number": number_value,
+            "arabic_reference": arabic_reference,
             "book": {"number": book, "name_en": ara_meta.get("section", {}).get(str(book))},
             "text_ar": ara_record["text"],
+            **edition_isnad(hadith_id, ara_record["text"]),
             "translation": translation,
             "dataset_grades": [
-                {"scholar": g["name"], "grade": g["grade"], "source_dataset": f"{cfg['provider']} ({cfg['translation_edition']})"}
-                for g in grades_from.get("grades", [])
+                {"scholar": g["name"], "grade": g["grade"], "source_dataset": f"{cfg['provider']} ({grading_edition})"}
+                for g in grades_raw
             ],
             "source": {
                 "dataset": cfg["provider"],
@@ -282,6 +304,27 @@ class LibraryService:
             summary = self._summary(h)
             if wanted is None or any(g["ruling_type"] in wanted for g in summary["grades"]):
                 items.append(summary)
+        # A supplement of the published source assessments, not a universal
+        # collection of weak narrations. Curated records take precedence.
+        if wanted is not None and self._remote is not None:
+            for ident, entry in _graded_index().items():
+                if ident in self._hadiths or not wanted.intersection(entry["categories"]):
+                    continue
+                slug, number = ident.split(":")
+                c = self._collections.get(slug)
+                cfg = self._remote_config(c) if c else None
+                if cfg is None:
+                    continue
+                source = f"{cfg['provider']} ({cfg['arabic_edition']})"
+                items.append({
+                    "id": ident,
+                    "collection": slug,
+                    "number": int(number),
+                    "book_number": entry["book"],
+                    "matn_ar": entry["preview"],
+                    "translation_text": None,
+                    "grades": [dataset_grade(g["name"], g["grade"], source) for g in entry["grades"]],
+                })
         return page_of(items, page, page_size)
 
     # --- rijal / gharib / search -------------------------------------------

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/library_models.dart';
 import '../library_theme.dart';
@@ -597,6 +598,7 @@ class CollectionTile extends StatelessWidget {
     final p = palette;
     final c = collection;
     final readable = c.isReadable;
+    final external = c.externalSource;
     final subtitle = [
       c.authorEn,
       if (c.authorDeathAh != null) 'd. ${c.authorDeathAh} AH',
@@ -610,7 +612,23 @@ class CollectionTile extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: readable ? onTap : null,
+        onTap: external != null
+            ? () async {
+                try {
+                  if (await launchUrl(external,
+                      mode: LaunchMode.externalApplication)) {
+                    return;
+                  }
+                } catch (_) {
+                  // Show the same recoverable error if the device has no handler.
+                }
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                    content: Text('Could not open the source. Try again online.'),
+                  ));
+                }
+              }
+            : readable ? onTap : null,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
           child: Row(
@@ -642,7 +660,14 @@ class CollectionTile extends StatelessWidget {
                       subtitle,
                       style: TextStyle(color: p.muted, fontSize: 12),
                     ),
-                    if (!readable) ...[
+                    if (external != null) ...[
+                      const SizedBox(height: 6),
+                      if (c.sourceNote != null)
+                        Text(c.sourceNote!,
+                            style: TextStyle(color: p.muted, fontSize: 12)),
+                      Text('Open source · internet required',
+                          style: TextStyle(color: p.ink, fontSize: 12)),
+                    ] else if (!readable) ...[
                       const SizedBox(height: 6),
                       Text(
                         'Catalogued · text coming soon',
@@ -656,7 +681,10 @@ class CollectionTile extends StatelessWidget {
                   ],
                 ),
               ),
-              if (readable) Icon(Icons.chevron_right_rounded, color: p.muted),
+              if (external != null)
+                Icon(Icons.open_in_new_rounded, color: p.muted)
+              else if (readable)
+                Icon(Icons.chevron_right_rounded, color: p.muted),
             ],
           ),
         ),

@@ -45,6 +45,7 @@ class LocalLibraryRepository implements LibraryRepository {
       total: all.length,
       page: page,
       hasNext: start + pageSize < all.length,
+      fromBundledSnapshot: true,
     );
   }
 

@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 
 from app.schemas.common import PaginatedResponse
 
-Category = Literal["hadith", "tafsir", "fiqh", "rijal", "daif_mawdu"]
+Category = Literal["hadith", "tafsir", "fiqh", "rijal", "daif_mawdu", "fatwa"]
 RulingType = Literal["sahih", "hasan", "daif", "mawdu", "other"]
 ReviewStatus = Literal["verified_from_source", "pending_scholar_review"]
 DefectCause = Literal["inqita", "kadhdhab_matruk", "su_al_hifz", "majhul", "shudhudh", "illah"]
@@ -43,7 +43,9 @@ class CollectionBrief(BaseModel):
     author_en: str
     author_ar: str
     author_death_ah: Optional[int] = None
-    availability: Literal["remote", "partial", "planned"]
+    availability: Literal["remote", "partial", "planned", "source_link"]
+    source_url: Optional[str] = None
+    source_note: Optional[str] = None
     hadith_count: Optional[int] = None
     book_count: int
     tags: list[str]
@@ -127,9 +129,12 @@ class HadithDetail(BaseModel):
     collection: CollectionRef
     number: int
     arabic_number: Optional[int] = None
+    arabic_reference: Optional[str] = None
     book: BookRef
     text_ar: str
     isnad_ar: Optional[str] = None
+    isnad_reference_url: Optional[str] = None
+    isnad_reference_label: Optional[str] = None
     matn_ar: Optional[str] = None
     compiler_note_ar: Optional[str] = None
     translation: Optional[TranslationOut] = None

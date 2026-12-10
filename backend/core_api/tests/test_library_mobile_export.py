@@ -30,7 +30,7 @@ async def test_bundled_mobile_seed_matches_backend_export():
 async def test_mobile_seed_is_api_shaped_and_complete():
     seed = await build_mobile_seed(LibraryService.from_bundled_data())
     assert seed["version"] == 1
-    assert [c["slug"] for c in seed["categories"]] == ["hadith", "tafsir", "fiqh", "rijal", "daif_mawdu"]
+    assert [c["slug"] for c in seed["categories"]] == ["hadith", "tafsir", "fiqh", "rijal", "daif_mawdu", "fatwa"]
     bukhari = next(c for c in seed["collections"] if c["slug"] == "bukhari")
     assert bukhari["book_count"] == 97 and len(bukhari["books"]) == 97
     assert set(seed["hadiths"]) == {"bukhari:1", "abudawud:2201", "tirmidhi:4", "tirmidhi:172"}

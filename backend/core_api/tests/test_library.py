@@ -132,11 +132,11 @@ def test_strip_clitics_yields_candidate_stems():
 # --- catalog ---------------------------------------------------------------
 
 @pytest.mark.asyncio
-async def test_categories_list_all_five_with_counts(offline):
+async def test_categories_list_shelves_with_counts(offline):
     resp = await _get("/v1/library/categories")
     assert resp.status_code == 200
     cats = {c["slug"]: c for c in resp.json()}
-    assert set(cats) == {"hadith", "tafsir", "fiqh", "rijal", "daif_mawdu"}
+    assert set(cats) == {"hadith", "tafsir", "fiqh", "rijal", "daif_mawdu", "fatwa"}
     assert cats["hadith"]["collection_count"] == 7
     assert cats["daif_mawdu"]["name_ar"] == "الضعيف والموضوع"
 
@@ -159,8 +159,20 @@ async def test_kutub_sittah_and_critical_works_are_listed(offline):
     sittah = {c["slug"] for c in items if "kutub_sittah" in c["tags"]}
     assert sittah == {"bukhari", "muslim", "abudawud", "tirmidhi", "nasai", "ibnmajah"}
     critical = {c["slug"]: c for c in items if c["category"] == "daif_mawdu"}
-    assert set(critical) == {"al-mawduat", "silsilat-al-daifa"}
+    assert set(critical) == {"al-mawduat", "silsilat-al-daifa", "suyuti-laali", "ibn-iraq-tanzih", "shawkani-fawaid", "ibn-jawzi-ilal"}
     assert critical["silsilat-al-daifa"]["author_en"] == "Muhammad Nasir al-Din al-Albani"
+
+
+@pytest.mark.asyncio
+async def test_fatwa_catalog_exposes_official_links_without_republishing_text(offline):
+    page = (await _get("/v1/library/collections", category="fatwa")).json()
+    assert page["total"] == 7
+    assert all(r["availability"] == "source_link" and r["book_count"] == 0 for r in page["items"])
+    assert all(r["source_url"].startswith("https://") and r["source_note"] for r in page["items"])
+    books = (await _get("/v1/library/collections", category="fiqh")).json()["items"]
+    assert {"hanafi", "maliki", "shafii", "hanbali"} <= {
+        tag for b in books if b["availability"] == "source_link" for tag in b["tags"]
+    }
 
 
 @pytest.mark.asyncio
@@ -361,6 +373,25 @@ async def test_search_requires_two_characters(offline):
 # --- on-demand remote catalog ---------------------------------------------
 
 @pytest.mark.asyncio
+async def test_public_graded_index_keeps_attributed_grades_and_pages_without_network(tmp_path):
+    fetcher = FakeFetcher({}, fail=True)
+    service = _service(tmp_path, fetcher)
+    app.dependency_overrides[get_library_service] = lambda: service
+    try:
+        first = (await _get("/v1/library/hadiths", graded="weak", page_size=20)).json()
+        second = (await _get("/v1/library/hadiths", graded="weak", page=2, page_size=20)).json()
+        fabricated = (await _get("/v1/library/hadiths", graded="fabricated", page_size=100)).json()
+        assert first["total"] >= 5268 and first["has_next"]
+        assert set(h["id"] for h in first["items"]).isdisjoint(h["id"] for h in second["items"])
+        assert fabricated["total"] >= 67 and len(fabricated["items"]) == fabricated["total"]
+        assert all(any(g["ruling_type"] == "mawdu" and g["scholar"] for g in h["grades"])
+                   for h in fabricated["items"])
+        assert fetcher.calls == []
+    finally:
+        app.dependency_overrides.pop(get_library_service, None)
+
+
+@pytest.mark.asyncio
 async def test_remote_hadith_is_fetched_once_then_served_from_disk_cache(tmp_path):
     fetcher = FakeFetcher(MUSLIM_8_FILES)
     service = _service(tmp_path, fetcher)
@@ -379,6 +410,21 @@ async def test_remote_hadith_is_fetched_once_then_served_from_disk_cache(tmp_pat
         app.dependency_overrides[get_library_service] = lambda: service2
         assert (await _get("/v1/library/hadiths/muslim:8")).status_code == 200
         assert len(fetcher.calls) == 2
+    finally:
+        app.dependency_overrides.pop(get_library_service, None)
+
+
+@pytest.mark.asyncio
+async def test_remote_fractional_reference_is_not_rounded_or_rejected(tmp_path):
+    edition = _edition("نص عربي", 1011, 1)
+    edition["hadiths"][0]["arabicnumber"] = "450.05"
+    service = _service(tmp_path, FakeFetcher({"editions/ara-muslim/1011.json": edition}))
+    app.dependency_overrides[get_library_service] = lambda: service
+    try:
+        response = await _get("/v1/library/hadiths/muslim:1011")
+        assert response.status_code == 200
+        assert response.json()["arabic_number"] is None
+        assert response.json()["arabic_reference"] == "450.05"
     finally:
         app.dependency_overrides.pop(get_library_service, None)
 

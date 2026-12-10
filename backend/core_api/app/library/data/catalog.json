@@ -24,6 +24,11 @@
    "slug": "daif_mawdu",
    "name_en": "Weak & Fabricated",
    "name_ar": "الضعيف والموضوع"
+  },
+  {
+   "slug": "fatwa",
+   "name_en": "Fatwa sources",
+   "name_ar": "مصادر الفتاوى"
   }
  ],
  "collections": [
@@ -2957,9 +2962,11 @@
    "author_ar": "ابن كثير",
    "author_death_ah": 774,
    "tags": [],
-   "availability": "planned",
+   "availability": "source_link",
    "hadith_count": null,
-   "books": []
+   "books": [],
+   "source_url": "https://turath.io/book/1509",
+   "source_note": "Awlad al-Shaykh edition, linked at Turath."
   },
   {
    "slug": "tafsir-al-tabari",
@@ -2970,9 +2977,11 @@
    "author_ar": "ابن جرير الطبري",
    "author_death_ah": 310,
    "tags": [],
-   "availability": "planned",
+   "availability": "source_link",
    "hadith_count": null,
-   "books": []
+   "books": [],
+   "source_url": "https://quran.ksu.edu.sa/tafseer/tabary/",
+   "source_note": "King Saud University verse-by-verse reading portal."
   },
   {
    "slug": "tafsir-al-qurtubi",
@@ -2983,9 +2992,11 @@
    "author_ar": "القرطبي",
    "author_death_ah": 671,
    "tags": [],
-   "availability": "planned",
+   "availability": "source_link",
    "hadith_count": null,
-   "books": []
+   "books": [],
+   "source_url": "https://turath.io/book/20855",
+   "source_note": "Dar al-Kutub al-Misriyya, Cairo, 2nd edition, 1964."
   },
   {
    "slug": "taqrib-al-tahdhib",
@@ -3013,9 +3024,11 @@
    "tags": [
     "jarh_wa_tadil"
    ],
-   "availability": "planned",
+   "availability": "source_link",
    "hadith_count": null,
-   "books": []
+   "books": [],
+   "source_url": "https://turath.io/book/1001802",
+   "source_note": "The linked scan includes al-Iraqi’s separately authored supplement."
   },
   {
    "slug": "al-mawduat",
@@ -3028,9 +3041,11 @@
    "tags": [
     "critical_work"
    ],
-   "availability": "planned",
+   "availability": "source_link",
    "hadith_count": null,
-   "books": []
+   "books": [],
+   "source_url": "https://turath.io/book/882",
+   "source_note": "Abd al-Rahman Muhammad Uthman ed., Medina, 1966–68. Other scholars may disagree."
   },
   {
    "slug": "silsilat-al-daifa",
@@ -3045,6 +3060,336 @@
    ],
    "availability": "planned",
    "hadith_count": null,
+   "books": []
+  },
+  {
+   "slug": "abu-hanifa-fiqh-al-akbar",
+   "category": "fiqh",
+   "name_en": "Al-Fiqh al-Akbar (attributed)",
+   "name_ar": "الفقه الأكبر",
+   "author_en": "Traditionally attributed to Abu Hanifa",
+   "author_ar": "منسوب إلى أبي حنيفة",
+   "tags": [
+    "hanafi",
+    "creed"
+   ],
+   "availability": "source_link",
+   "source_url": "https://www.khizanat.com/book/abu-hanifa-al-numan-al-fiqh-al-akbar",
+   "source_note": "Creed, not a fiqh manual. Traditional attribution; multiple recensions.",
+   "books": []
+  },
+  {
+   "slug": "shaybani-al-asl",
+   "category": "fiqh",
+   "name_en": "Al-Asl",
+   "name_ar": "الأصل",
+   "author_en": "Muhammad al-Shaybani",
+   "author_ar": "محمد بن الحسن الشيباني",
+   "tags": [
+    "hanafi"
+   ],
+   "availability": "source_link",
+   "source_url": "https://turath.io/book/14285",
+   "source_note": "Edited by Mehmet Boynukalın, Dar Ibn Hazm, Beirut, 2012.",
+   "books": []
+  },
+  {
+   "slug": "malik-muwatta-nyu",
+   "category": "fiqh",
+   "name_en": "Al-Muwatta’ with al-Suyuti’s commentary",
+   "name_ar": "الموطأ مع شرح السيوطي",
+   "author_en": "Malik ibn Anas",
+   "author_ar": "مالك بن أنس",
+   "tags": [
+    "maliki"
+   ],
+   "availability": "source_link",
+   "source_url": "https://sites.dlib.nyu.edu/viewer/books/auc_aco000879/1",
+   "source_note": "Arabic Collections Online scan, 1951, two volumes bound together.",
+   "books": []
+  },
+  {
+   "slug": "mukhtasar-khalil-dardir",
+   "category": "fiqh",
+   "name_en": "Al-Dardir’s Commentary on Mukhtasar Khalil",
+   "name_ar": "شرح الدردير على مختصر خليل",
+   "author_en": "Ahmad al-Dardir",
+   "author_ar": "أحمد الدردير",
+   "tags": [
+    "maliki"
+   ],
+   "availability": "source_link",
+   "source_url": "https://www.loc.gov/item/2017454644/",
+   "source_note": "Library of Congress scan, 1859–60, two volumes.",
+   "books": []
+  },
+  {
+   "slug": "shafii-al-umm",
+   "category": "fiqh",
+   "name_en": "Al-Umm",
+   "name_ar": "الأم",
+   "author_en": "Muhammad ibn Idris al-Shafi‘i",
+   "author_ar": "محمد بن إدريس الشافعي",
+   "tags": [
+    "shafii"
+   ],
+   "availability": "source_link",
+   "source_url": "https://turath.io/book/1655",
+   "source_note": "Dar al-Fikr, Beirut, 2nd ed. (1983), 1990 reprint.",
+   "books": []
+  },
+  {
+   "slug": "juwayni-burhan",
+   "category": "fiqh",
+   "name_en": "Al-Burhan fi Usul al-Fiqh",
+   "name_ar": "البرهان في أصول الفقه",
+   "author_en": "Imam al-Haramayn al-Juwayni",
+   "author_ar": "إمام الحرمين الجويني",
+   "tags": [
+    "shafii"
+   ],
+   "availability": "source_link",
+   "source_url": "https://www.loc.gov/item/2017481502/",
+   "source_note": "Library of Congress manuscript, 1939 copy; first section only.",
+   "books": []
+  },
+  {
+   "slug": "ahmad-musnad-nyu",
+   "category": "fiqh",
+   "name_en": "Musnad Ahmad, Volume 1",
+   "name_ar": "مسند الإمام أحمد، المجلد الأول",
+   "author_en": "Ahmad ibn Hanbal",
+   "author_ar": "أحمد بن حنبل",
+   "tags": [
+    "hanbali",
+    "hadith_source"
+   ],
+   "availability": "source_link",
+   "source_url": "https://sites.dlib.nyu.edu/viewer/books/aub_aco000852/1",
+   "source_note": "Hadith collection by the Hanbali school’s imam. A. M. Shakir edition, Arabic Collections Online.",
+   "books": []
+  },
+  {
+   "slug": "ahmad-masail-salih",
+   "category": "fiqh",
+   "name_en": "Masa’il of Imam Ahmad (Salih’s transmission)",
+   "name_ar": "مسائل الإمام أحمد، رواية صالح",
+   "author_en": "Ahmad ibn Hanbal, transmitted by Salih",
+   "author_ar": "أحمد بن حنبل، رواية صالح",
+   "tags": [
+    "hanbali"
+   ],
+   "availability": "source_link",
+   "source_url": "https://turath.io/book/1006060",
+   "source_note": "Indian edition. Salih’s transmission is distinct from Abdullah’s.",
+   "books": []
+  },
+  {
+   "slug": "egypt-dar-al-ifta",
+   "category": "fatwa",
+   "name_en": "Dar al-Ifta, Egypt",
+   "name_ar": "دار الإفتاء المصرية",
+   "author_en": "Dar al-Ifta al-Misriyyah",
+   "author_ar": "دار الإفتاء المصرية",
+   "tags": [],
+   "availability": "source_link",
+   "source_url": "https://www.dar-alifta.org/en/fatwa",
+   "source_note": "Official fatwa archive. Opens the publisher’s site; content is not republished.",
+   "books": []
+  },
+  {
+   "slug": "jordan-general-iftaa",
+   "category": "fatwa",
+   "name_en": "General Iftaa Department, Jordan",
+   "name_ar": "دائرة الإفتاء العام الأردنية",
+   "author_en": "General Iftaa Department",
+   "author_ar": "دائرة الإفتاء العام",
+   "tags": [],
+   "availability": "source_link",
+   "source_url": "https://www.aliftaa.jo/research-fatwa-english",
+   "source_note": "Official fatwa search. Opens the publisher’s site; content is not republished.",
+   "books": []
+  },
+  {
+   "slug": "india-darul-ifta-deoband",
+   "category": "fatwa",
+   "name_en": "Darul Ifta, Darul Uloom Deoband",
+   "name_ar": "دار الإفتاء، دار العلوم ديوبند",
+   "author_en": "Darul Ifta, Darul Uloom Deoband",
+   "author_ar": "دار الإفتاء، دار العلوم ديوبند",
+   "tags": [],
+   "availability": "source_link",
+   "source_url": "https://www.darulifta-deoband.com/en",
+   "source_note": "Official institution’s fatwas; Hanafi tradition, India.",
+   "books": []
+  },
+  {
+   "slug": "saudi-permanent-committee",
+   "category": "fatwa",
+   "name_en": "Permanent Committee for Ifta, Saudi Arabia",
+   "name_ar": "اللجنة الدائمة للإفتاء",
+   "author_en": "Permanent Committee for Ifta, Saudi Arabia",
+   "author_ar": "اللجنة الدائمة للإفتاء",
+   "tags": [],
+   "availability": "source_link",
+   "source_url": "https://alifta.gov.sa/ar/fatwa-committee",
+   "source_note": "Official Saudi Permanent Committee portal.",
+   "books": []
+  },
+  {
+   "slug": "tafsir-al-baghawi",
+   "category": "tafsir",
+   "name_en": "Ma’alim al-Tanzil",
+   "name_ar": "معالم التنزيل",
+   "author_en": "Husayn al-Baghawi",
+   "author_ar": "الحسين البغوي",
+   "tags": [],
+   "books": [],
+   "availability": "source_link",
+   "source_url": "https://turath.io/book/41",
+   "source_note": "Dar Tayba edition, linked at Turath."
+  },
+  {
+   "slug": "ibn-abi-hatim-jarh",
+   "category": "rijal",
+   "name_en": "Al-Jarh wa al-Ta’dil",
+   "name_ar": "الجرح والتعديل",
+   "author_en": "Ibn Abi Hatim al-Razi",
+   "author_ar": "ابن أبي حاتم الرازي",
+   "tags": [],
+   "books": [],
+   "availability": "source_link",
+   "source_url": "https://turath.io/book/2170",
+   "source_note": "Biographical criticism; read individual entries in context."
+  },
+  {
+   "slug": "mizzi-tahdhib-kamal",
+   "category": "rijal",
+   "name_en": "Tahdhib al-Kamal",
+   "name_ar": "تهذيب الكمال",
+   "author_en": "Jamal al-Din al-Mizzi",
+   "author_ar": "جمال الدين المزي",
+   "tags": [],
+   "books": [],
+   "availability": "source_link",
+   "source_url": "https://turath.io/book/3722",
+   "source_note": "Bashshar Awwad Ma’ruf edition, Mu’assasat al-Risala."
+  },
+  {
+   "slug": "maqdisi-kamal-rijal",
+   "category": "rijal",
+   "name_en": "Al-Kamal fi Asma’ al-Rijal",
+   "name_ar": "الكمال في أسماء الرجال",
+   "author_en": "Abd al-Ghani al-Maqdisi",
+   "author_ar": "عبد الغني المقدسي",
+   "tags": [],
+   "books": [],
+   "availability": "source_link",
+   "source_url": "https://turath.io/book/90",
+   "source_note": "Classical biographical reference. Linked edition only."
+  },
+  {
+   "slug": "suyuti-laali",
+   "category": "daif_mawdu",
+   "name_en": "Al-La’ali al-Masnu’a",
+   "name_ar": "اللآلئ المصنوعة",
+   "author_en": "Jalal al-Din al-Suyuti",
+   "author_ar": "جلال الدين السيوطي",
+   "tags": [],
+   "books": [],
+   "availability": "source_link",
+   "source_url": "https://turath.io/book/6062",
+   "source_note": "Al-Suyuti’s discussion of reports classified as fabricated."
+  },
+  {
+   "slug": "ibn-iraq-tanzih",
+   "category": "daif_mawdu",
+   "name_en": "Tanzih al-Shari’a",
+   "name_ar": "تنزيه الشريعة",
+   "author_en": "Ibn Iraq al-Kinani",
+   "author_ar": "ابن عراق الكناني",
+   "tags": [],
+   "books": [],
+   "availability": "source_link",
+   "source_url": "https://turath.io/book/1432",
+   "source_note": "Two volumes, Dar al-Kutub al-Ilmiyya Beirut, 1st ed. 1399 AH."
+  },
+  {
+   "slug": "shawkani-fawaid",
+   "category": "daif_mawdu",
+   "name_en": "Al-Fawa’id al-Majmu’a",
+   "name_ar": "الفوائد المجموعة",
+   "author_en": "Muhammad al-Shawkani",
+   "author_ar": "محمد الشوكاني",
+   "tags": [],
+   "books": [],
+   "availability": "source_link",
+   "source_url": "https://turath.io/book/2671",
+   "source_note": "Treatise on reports judged fabricated; not a universal list."
+  },
+  {
+   "slug": "singapore-muis",
+   "category": "fatwa",
+   "name_en": "MUIS Fatwa Committee, Singapore",
+   "name_ar": "لجنة الفتوى، المجلس الإسلامي في سنغافورة",
+   "author_en": "Islamic Religious Council of Singapore",
+   "author_ar": "المجلس الإسلامي في سنغافورة",
+   "tags": [],
+   "books": [],
+   "availability": "source_link",
+   "source_url": "https://www.muis.gov.sg/resources/khutbah-and-religious-advice/fatwa/",
+   "source_note": "Official Singapore institutional fatwas."
+  },
+  {
+   "slug": "qatar-islamweb",
+   "category": "fatwa",
+   "name_en": "Islamweb Fatwa Center, Qatar",
+   "name_ar": "مركز الفتوى بإسلام ويب",
+   "author_en": "Islamweb Fatwa Center",
+   "author_ar": "مركز الفتوى بإسلام ويب",
+   "tags": [],
+   "books": [],
+   "availability": "source_link",
+   "source_url": "https://islamweb.net/en/fatawa",
+   "source_note": "Fatwa center’s published answers; linked with attribution."
+  },
+  {
+   "slug": "oic-iifa-resolutions",
+   "category": "fatwa",
+   "name_en": "International Islamic Fiqh Academy resolutions",
+   "name_ar": "قرارات مجمع الفقه الإسلامي الدولي",
+   "author_en": "International Islamic Fiqh Academy",
+   "author_ar": "مجمع الفقه الإسلامي الدولي",
+   "tags": [],
+   "books": [],
+   "availability": "source_link",
+   "source_url": "https://iifa-aifi.org/en/resolutions",
+   "source_note": "Official collective resolutions and recommendations, not individual fatwas."
+  },
+  {
+   "slug": "ibn-ashur-tahrir",
+   "category": "tafsir",
+   "name_en": "Al-Tahrir wa al-Tanwir",
+   "name_ar": "التحرير والتنوير",
+   "author_en": "Muhammad al-Tahir Ibn Ashur",
+   "author_ar": "محمد الطاهر ابن عاشور",
+   "availability": "source_link",
+   "source_url": "https://www.bibliotheque.nat.tn/BNT/detailstatic.aspx?RSC_BASE=SYRACUSE&RSC_DOCID=5944446&TITLE=&_lg=ar-TN",
+   "source_note": "Tunisian National Library catalog record (not an online reader). Tunis edition, 1984.",
+   "tags": [],
+   "books": []
+  },
+  {
+   "slug": "ibn-jawzi-ilal",
+   "category": "daif_mawdu",
+   "name_en": "Al-Ilal al-Mutanahiya",
+   "name_ar": "العلل المتناهية في الأحاديث الواهية",
+   "author_en": "Ibn al-Jawzi",
+   "author_ar": "ابن الجوزي",
+   "availability": "source_link",
+   "source_url": "https://sanadkitab.com/perpustakaan/7351",
+   "source_note": "Source link to Ibn al-Jawzi’s work on severely weak reports; not equivalent to fabricated.",
+   "tags": [],
    "books": []
   }
  ],

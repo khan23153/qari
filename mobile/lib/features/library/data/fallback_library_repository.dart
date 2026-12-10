@@ -36,6 +36,9 @@ class FallbackLibraryRepository implements LibraryRepository {
 
   DateTime? _remoteDownUntil;
 
+  /// A manual retry is allowed even while automatic calls are cooling down.
+  void retryRemote() => _remoteDownUntil = null;
+
   bool get _remoteDown {
     final until = _remoteDownUntil;
     return until != null && _clock().isBefore(until);

@@ -96,6 +96,22 @@ class FakeLibraryRepository implements LibraryRepository {
       LibrarySearchResult.fromJson(_map('search_sufyan'));
 }
 
+class _SourceTextRepository extends FakeLibraryRepository {
+  _SourceTextRepository({this.excerpt});
+
+  final String? excerpt;
+
+  @override
+  Future<HadithDetail> hadith(String id) async => HadithDetail.fromJson({
+    ..._map('hadith_bukhari_1'),
+    'id': id,
+    'text_ar': 'حدثنا زيد عن عمرو قال رأيت الهلال',
+    'isnad_ar': excerpt,
+    'matn_ar': null,
+    'chain': [],
+  });
+}
+
 LibraryEnv _env(MushafTheme theme, [FakeLibraryRepository? repo]) {
   final controller = MushafThemeController();
   unawaited(controller.select(theme));
@@ -169,6 +185,22 @@ void main() {
       expect(find.text('Catalogued · text coming soon'), findsNWidgets(3));
     });
 
+    testWidgets('weak and fabricated index opens with attributed filter choices', (tester) async {
+      await _tall(tester);
+      final env = _env(MushafTheme.classic);
+      await tester.pumpWidget(_app(LibraryHomePage(env: env)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('library-tab-daif_mawdu')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open Weak & Fabricated Index'));
+      await tester.pumpAndSettle();
+      expect(find.text('Weak & Fabricated Index'), findsOneWidget);
+      await tester.tap(find.text('Fabrication assessments'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('graded-fabricated-1')), findsOneWidget);
+      expect(find.textContaining('not the app’s verdicts'), findsOneWidget);
+    });
+
     testWidgets('weak & fabricated shelf lists critical works and graded narrations',
         (tester) async {
       await _tall(tester);
@@ -188,6 +220,27 @@ void main() {
   });
 
   group('hadith reader', () {
+    testWidgets('unsegmented sources preserve Arabic and explain missing cards', (tester) async {
+      await _tall(tester);
+      final env = _env(MushafTheme.classic, _SourceTextRepository());
+      await tester.pumpWidget(_app(HadithReaderPage(env: env, hadithId: 'bukhari:2')));
+      await tester.pumpAndSettle();
+      expect(find.text('Full Arabic source text'), findsOneWidget);
+      expect(find.text('No separate sanad verified for this edition. See the full Arabic source text above.'),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey('isnad-node-0')), findsNothing);
+    });
+
+    testWidgets('shows the Arabic source excerpt without inventing cards', (tester) async {
+      await _tall(tester);
+      final env = _env(MushafTheme.classic,
+          _SourceTextRepository(excerpt: 'حدثنا زيد عن عمرو'));
+      await tester.pumpWidget(_app(HadithReaderPage(env: env, hadithId: 'bukhari:2')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('source-isnad-text')), findsOneWidget);
+      expect(find.byKey(const ValueKey('isnad-node-0')), findsNothing);
+    });
+
     testWidgets('shows every scholar grade and cited defects', (tester) async {
       await _tall(tester);
       final env = _env(MushafTheme.classic);

@@ -39,6 +39,14 @@ class HadithReaderPage extends StatelessWidget {
               const SizedBox(height: 14),
               GradeBadges(grades: h.grades, palette: p),
               const SizedBox(height: 18),
+              if ((h.matnAr?.trim().isEmpty ?? true) &&
+                  h.textAr.trim().isNotEmpty) ...[
+                _Section(title: 'Full Arabic source text', palette: p),
+                Text(
+                  'The source may include the chain and the narration together.',
+                  style: TextStyle(color: p.muted, fontSize: 12),
+                ),
+              ],
               MatnView(
                 text: h.bodyAr,
                 gharibWords: h.gharibWords,
@@ -96,11 +104,7 @@ class HadithReaderPage extends StatelessWidget {
               const SizedBox(height: 20),
               _Section(title: 'Chain of narration (isnad)', palette: p),
               if (h.chain.isEmpty)
-                Text(
-                  h.isnadAr ?? 'The chain for this narration is not yet indexed.',
-                  textDirection: h.isnadAr == null ? TextDirection.ltr : TextDirection.rtl,
-                  style: TextStyle(color: p.muted, fontSize: 15, height: 1.6),
-                )
+                _SourceIsnad(hadith: h, palette: p)
               else
                 IsnadTree(
                   chain: h.chain,
@@ -108,6 +112,9 @@ class HadithReaderPage extends StatelessWidget {
                   onNodeTap: (node) => _openNode(context, node),
                 ),
               const SizedBox(height: 24),
+              if (h.arabicReference case final reference?)
+                Text('Arabic edition reference: $reference',
+                  style: TextStyle(color: p.muted, fontSize: 12)),
               Text(
                 'Source: ${h.sourceDataset} (${h.sourceLicense})',
                 style: TextStyle(color: p.muted, fontSize: 12),
@@ -121,6 +128,46 @@ class HadithReaderPage extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _SourceIsnad extends StatelessWidget {
+  const _SourceIsnad({required this.hadith, required this.palette});
+
+  final HadithDetail hadith;
+  final LibraryPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    final isnad = hadith.isnadAr?.trim() ?? '';
+    final text = hadith.textAr.trim();
+    final showFullSource = isnad.isEmpty && text.isNotEmpty &&
+        (hadith.matnAr?.trim().isEmpty ?? true);
+    final label = isnad.isNotEmpty
+        ? (hadith.isnadReferenceUrl == null
+            ? 'Arabic chain from the source; narrator profiles are not indexed.'
+            : 'Arabic source text, matched to the cited sanad annotation. No narrator grades inferred.')
+        : showFullSource
+            ? 'No separate sanad verified for this edition. See the full Arabic source text above.'
+            : 'No separate sanad verified for this edition.';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(label, style: TextStyle(color: palette.muted, fontSize: 13)),
+        if (isnad.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          SelectableText(isnad,
+            key: const ValueKey('source-isnad-text'),
+            textDirection: TextDirection.rtl,
+            style: TextStyle(color: palette.ink, fontSize: 17, height: 1.65,
+                fontFamily: libraryArabicFont)),
+          if (hadith.isnadReferenceLabel case final label?)
+            Text(label, style: TextStyle(color: palette.muted, fontSize: 12)),
+          if (hadith.isnadReferenceUrl case final url?)
+            SelectableText(url, style: TextStyle(color: palette.muted, fontSize: 12)),
+        ],
+      ],
     );
   }
 }

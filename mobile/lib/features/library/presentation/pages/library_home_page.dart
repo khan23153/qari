@@ -7,6 +7,7 @@ import '../widgets/library_widgets.dart';
 import 'collection_page.dart';
 import 'forward_check_page.dart';
 import 'hadith_reader_page.dart';
+import 'graded_library_page.dart';
 import 'library_search_page.dart';
 
 /// Islamic Library home: one tab per shelf that has collections.
@@ -268,6 +269,13 @@ class _WeakHadithSection extends StatelessWidget {
           style: TextStyle(color: p.muted, fontSize: 13, height: 1.35),
         ),
         const SizedBox(height: 10),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.menu_book_rounded),
+          label: const Text('Open Weak & Fabricated Index'),
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => GradedLibraryPage(env: env),
+          )),
+        ),
         LibraryAsync<LibraryPage<HadithSummary>>(
           palette: p,
           load: () => env.repository.hadiths(graded: 'weak'),

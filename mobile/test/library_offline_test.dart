@@ -89,6 +89,26 @@ class _HealthyRemote extends LocalLibraryRepository {
 const _notDeployed = ApiException(statusCode: 404, message: 'Not Found');
 const _noConnection = ApiException(statusCode: 0, message: 'No internet', errorCode: 'NO_CONNECTION');
 
+class _ChapterRemote extends _FailingRemote {
+  _ChapterRemote() : super(() => _notDeployed);
+
+  bool online = false;
+  int chapterCalls = 0;
+
+  @override
+  Future<LibraryPage<HadithSummary>> bookHadiths(
+    String slug,
+    int book, {
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    chapterCalls++;
+    if (!online) throw _notDeployed;
+    final seed = await _local().bookHadiths('bukhari', 1);
+    return LibraryPage(items: seed.items, total: seed.total, page: 1, hasNext: false);
+  }
+}
+
 void main() {
   group('Arabic normalisation matches the backend', () {
     test('normalizeArabic', () {
@@ -108,7 +128,7 @@ void main() {
     test('the default loader reads the declared APK asset', () async {
       TestWidgetsFlutterBinding.ensureInitialized();
       final cats = await LocalLibraryRepository().categories();
-      expect(cats.map((c) => c.slug), ['hadith', 'tafsir', 'fiqh', 'rijal', 'daif_mawdu']);
+      expect(cats.map((c) => c.slug), ['hadith', 'tafsir', 'fiqh', 'rijal', 'daif_mawdu', 'fatwa']);
     });
 
     test('catalog, books and hadith', () async {
@@ -131,6 +151,21 @@ void main() {
       expect(weak.items.map((h) => h.id), ['tirmidhi:4', 'tirmidhi:172']);
       final fabricated = await repo.hadiths(graded: 'fabricated');
       expect(fabricated.items.map((h) => h.id), ['tirmidhi:172']);
+    });
+
+    test('offline catalog includes the official fatwa link shelf', () async {
+      final repo = _local();
+      final cats = await repo.categories();
+      expect(cats.singleWhere((c) => c.slug == 'fatwa').collectionCount, 7);
+      final page = await repo.collections(category: 'fatwa');
+      expect(page.total, 7);
+      expect(page.items.every((item) => item.externalSource?.scheme == 'https'), isTrue);
+      expect(page.items.every((item) => !item.isReadable), isTrue);
+      expect(page.items.map((item) => item.externalSource!.host),
+          containsAll(['www.dar-alifta.org','www.aliftaa.jo',
+              'www.darulifta-deoband.com','alifta.gov.sa']));
+      expect((await repo.search('Darul Ifta')).collections.single.slug,
+          'india-darul-ifta-deoband');
     });
 
     test('pagination', () async {
@@ -193,7 +228,7 @@ void main() {
         remoteTimeout: const Duration(milliseconds: 50),
       );
       final cats = await repo.categories();
-      expect(cats, hasLength(5));
+      expect(cats, hasLength(6));
       expect(repo.usingBundledData.value, isTrue);
     });
 
@@ -281,6 +316,31 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Sahih al-Bukhari'), findsOneWidget);
       expect(find.byKey(const ValueKey('library-offline-banner')), findsNothing);
+    });
+
+    testWidgets('a missing offline chapter explains why and Retry fetches online', (tester) async {
+      tester.view.physicalSize = const Size(900, 4000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final remote = _ChapterRemote();
+      final repo = FallbackLibraryRepository(remote: remote, local: _local());
+      final env = LibraryEnv(repository: repo,
+        themeController: MushafThemeController(), usingBundledData: repo.usingBundledData);
+      await tester.pumpWidget(MaterialApp(theme: AppTheme.darkTheme, home: LibraryHomePage(env: env)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sahih al-Bukhari'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('book-2')));
+      await tester.pumpAndSettle();
+      expect(find.text('This chapter is not downloaded. Connect to the internet to read it.'),
+          findsOneWidget);
+      expect(remote.chapterCalls, 0);
+      remote.online = true;
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+      expect(remote.chapterCalls, 1);
+      expect(find.textContaining('not downloaded'), findsNothing);
+      expect(find.text('Retry'), findsNothing);
     });
 
     testWidgets('a bundled hadith opens fully offline', (tester) async {
